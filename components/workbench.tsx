@@ -1,9 +1,11 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { ALPHABET, decode, encode, LIMIT, type Symbol } from '../lib/astronymic';
-import { plot, type Layout } from '../lib/plot';
+import { plot } from '../lib/plot';
+import { makeShareUrl, readShareQuery, SHARE_TEXT_LIMIT, type ShareState } from '../lib/share';
 import { Chart, GlyphTile, Sky } from './chart';
+import { ShareLink } from './share-link';
 
 const EXAMPLES = ['STAR', 'ORION', 'HELLO SKY'];
 
@@ -19,14 +21,31 @@ function DownloadIcon() {
   return <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"><path d="M8 2v8m-3-3 3 3 3-3M3 11v3h10v-3" /></svg>;
 }
 
+function LinkIcon() {
+  return <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"><path d="m6 10 4-4m-5 2 2-2m2 4-2 2m2-8 1.1-1.1a2.1 2.1 0 0 1 3 3L12 7M4 9l-1.1 1.1a2.1 2.1 0 0 0 3 3L7 12" /></svg>;
+}
+
+const currentSearch = () => window.location.search;
+const staticSearch = () => '';
+function subscribeToHistory(callback: () => void) {
+  window.addEventListener('popstate', callback);
+  return () => window.removeEventListener('popstate', callback);
+}
+
 export function Workbench() {
-  const [mode, setMode] = useState<'write' | 'read'>('write');
-  const [text, setText] = useState('STAR');
-  const [reading, setReading] = useState<Symbol[]>([]);
-  const [layout, setLayout] = useState<Layout>('constellation');
-  const [branching, setBranching] = useState(0);
-  const [trace, setTrace] = useState(false);
+  const search = useSyncExternalStore(subscribeToHistory, currentSearch, staticSearch);
+  return <Studio key={search} initial={readShareQuery(search)} />;
+}
+
+function Studio({ initial }: { initial: ShareState }) {
+  const [mode, setMode] = useState(initial.mode);
+  const [text, setText] = useState(initial.text);
+  const [reading, setReading] = useState(initial.glyphs);
+  const [layout, setLayout] = useState(initial.layout);
+  const [branching, setBranching] = useState(initial.branching);
+  const [trace, setTrace] = useState(initial.trace);
   const [copyStatus, setCopyStatus] = useState('');
+  const [shareBase, setShareBase] = useState('');
   const svgRef = useRef<SVGSVGElement>(null);
   const encoded = encode(text);
   const isWrite = mode === 'write';
@@ -37,6 +56,7 @@ export function Workbench() {
   const provisional = symbols.includes('J');
   const chart = plot(symbols, layout, isWrite ? branching : 0);
   const study = layout === 'study';
+  const shareUrl = ready && shareBase ? makeShareUrl(shareBase, { mode, text, glyphs: reading, layout, branching, trace }) : '';
 
   function addSymbol(symbol: Symbol) {
     setCopyStatus('');
@@ -99,7 +119,7 @@ export function Workbench() {
           {isWrite ? <>
             <label htmlFor="message" className="field-title">Your words</label>
             <p className="hint" id="input-help">A–Z and spaces. Try a name or a short phrase.</p>
-            <textarea id="message" value={text} onChange={event => setText(event.target.value)} placeholder="e.g. A little light" rows={3} spellCheck={false} maxLength={512} aria-describedby="input-help write-notes" />
+            <textarea id="message" value={text} onChange={event => setText(event.target.value)} placeholder="e.g. A little light" rows={3} spellCheck={false} maxLength={SHARE_TEXT_LIMIT} aria-describedby="input-help write-notes" />
             <div className="input-meta"><span className="mono">{letters} / {LIMIT} letters</span><button className="quiet" onClick={() => setText('')} disabled={!text}>Clear</button></div>
             <div className="examples"><span className="mono">Try</span>{EXAMPLES.map(example => <button key={example} className="chip" onClick={() => setText(example)}>{example}</button>)}</div>
             <p className="notice" id="write-notes" role="status">
@@ -145,8 +165,12 @@ export function Workbench() {
           </div>
           <div className="plate-bottom">
             <label className="trace"><input type="checkbox" checked={trace} onChange={event => setTrace(event.target.checked)} /> Trace letters</label>
-            <button className="export" onClick={downloadSvg} disabled={!ready}><DownloadIcon /> Download SVG</button>
+            <div className="chart-actions">
+              <button className="export" onClick={() => setShareBase(shareBase ? '' : window.location.href)} aria-expanded={Boolean(shareUrl)} aria-controls={shareUrl ? 'share-panel' : undefined} disabled={!ready}><LinkIcon /> Share</button>
+              <button className="export" onClick={downloadSvg} disabled={!ready}><DownloadIcon /> Download SVG</button>
+            </div>
           </div>
+          {shareUrl && <ShareLink url={shareUrl} />}
         </section>
       </div>
 

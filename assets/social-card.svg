@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+  <title id="title">Astronymic — Write in the stars</title>
+  <defs>
+    <radialGradient id="night" cx="74%" cy="52%" r="68%">
+      <stop stop-color="#263d48"/>
+      <stop offset="0.68" stop-color="#13222f"/>
+      <stop offset="1" stop-color="#0d151e"/>
+    </radialGradient>
+    <path id="star" d="M0-8 2-2 8 0 2 2 0 8-2 2-8 0-2-2Z"/>
+    <path id="mark" d="M0-3.4 1-1 3.4 0 1 1 0 3.4-1 1-3.4 0-1-1Z"/>
+  </defs>
+  <path fill="#0d151e" d="M0 0h1200v630H0z"/>
+  <rect width="1200" height="630" fill="url(#night)"/>
+  <rect x="37" y="37" width="1126" height="556" rx="2" fill="none" stroke="#42535a"/>
+  <path d="M67 37H37v30m1096-30h30v30M37 563v30h30m1096-30v30h-30" fill="none" stroke="#e6bd81" stroke-width="2"/>
+  <g fill="none" stroke="#819da5" opacity="0.27">
+    <ellipse cx="864" cy="322" rx="177" ry="132"/>
+    <ellipse cx="864" cy="322" rx="224" ry="170" stroke-dasharray="2 8"/>
+    <path d="M614 322h500m-250-192v384" stroke-dasharray="2 8"/>
+  </g>
+  <g fill="#9ab7c1" opacity="0.55">
+    <circle cx="598" cy="181" r="1.6"/><circle cx="649" cy="236" r="1"/><circle cx="687" cy="161" r="1.1"/><circle cx="716" cy="449" r="1.2"/><circle cx="735" cy="187" r="1"/><circle cx="744" cy="233" r="1.8"/><circle cx="780" cy="519" r="1.4"/><circle cx="794" cy="173" r="1.4"/><circle cx="808" cy="401" r="1.3"/><circle cx="827" cy="218" r="1.1"/><circle cx="915" cy="433" r="1.7"/><circle cx="957" cy="154" r="1.2"/><circle cx="985" cy="481" r="1.1"/><circle cx="1028" cy="236" r="1.4"/><circle cx="1067" cy="384" r="1.2"/><circle cx="1084" cy="203" r="1.7"/><circle cx="1109" cy="433" r="1.9"/><circle cx="673" cy="490" r="1.2"/>
+  </g>
+  <g transform="translate(558 160) scale(1.24)">
+    <path d="M89 151.5 167 101.5 245 133.5 323 92.5 401 129.5" fill="none" stroke="#c4d4cf" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="89" cy="151.5" r="13" fill="none" stroke="#e6bd81" stroke-width="1.2"/>
+    <g fill="#fff3ca"><use href="#star" x="89" y="151.5"/><use href="#star" x="167" y="101.5"/><use href="#star" x="245" y="133.5"/><use href="#star" x="323" y="92.5"/><use href="#star" x="401" y="129.5"/></g>
+    <g fill="#e6bd81"><use href="#mark" x="104.8" y="128.1"/><use href="#mark" x="134" y="135.9"/><use href="#mark" x="151.2" y="124.9"/><use href="#mark" x="192.7" y="101.1"/><use href="#mark" x="219.3" y="133.9"/><use href="#mark" x="366.4" y="101.6"/><use href="#mark" x="357.6" y="120.4"/></g>
+  </g>
+  <path d="M92 135h36" stroke="#e6bd81" stroke-width="2"/>
+  <text x="145" y="141" fill="#e6bd81" font-family="monospace" font-size="20" letter-spacing="3">ASTRONYMIC</text>
+  <text x="88" y="261" fill="#f4eee0" font-family="STIX, Georgia, serif" font-size="86">Write in the</text>
+  <text x="88" y="352" fill="#e6bd81" font-family="STIX, Georgia, serif" font-style="italic" font-size="114">stars.</text>
+  <text x="92" y="443" fill="#c7d2d5" font-family="sans-serif" font-size="27">A constellation writing studio.</text>
+  <text x="92" y="484" fill="#9eafb6" font-family="sans-serif" font-size="23">Write, read, and share your star chart.</text>
+</svg>
