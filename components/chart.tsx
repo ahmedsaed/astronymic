@@ -106,8 +106,11 @@ const dust = Array.from({ length: 115 }, (_, i) => ({
   opacity: .15 + (i % 6) * .10,
 }));
 
-export function Sky() {
-  return <svg className="sky" aria-hidden="true" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMid slice">
+export const skySize = { width: 1000, height: 460 };
+export const skyViewBox = `0 0 ${skySize.width} ${skySize.height}`;
+
+export function skyArtwork() {
+  return <>
     <g fill="none" stroke="#99abb0" strokeWidth="1" opacity=".14">
       <path d="M70 225H930 M500 34V425" strokeDasharray="2 7" />
       <ellipse cx="500" cy="225" rx="178" ry="120" /><ellipse cx="500" cy="225" rx="266" ry="179" strokeDasharray="2 6" />
@@ -117,5 +120,11 @@ export function Sky() {
     <g fill="#d9b780" opacity=".65">
       {star({ x: 179, y: 112, radius: 4, fill: '#d6bc93' })}{star({ x: 820, y: 337, radius: 4.5, fill: '#d6bc93' })}{star({ x: 770, y: 100, radius: 3, fill: '#d6bc93' })}
     </g>
+  </>;
+}
+
+export function Sky() {
+  return <svg className="sky" aria-hidden="true" viewBox={skyViewBox} preserveAspectRatio="xMidYMid slice">
+    {skyArtwork()}
   </svg>;
 }

@@ -37,8 +37,10 @@ export function shareCard(search: string) {
   if (!drawing) return { url: SHARE_PATH, image: socialImage };
   const { state, symbols, branching } = drawing;
   const url = makeShareUrl(new URL(SHARE_PATH, previewOrigin).href, state);
-  const imageUrl = makeShareUrl(new URL(SHARE_IMAGE_PATH, previewOrigin).href, {
+  const imageUrl = new URL(makeShareUrl(new URL(SHARE_IMAGE_PATH, previewOrigin).href, {
     ...state, text: symbols.join(''), glyphs: symbols, branching, trace: false,
-  });
-  return { url, image: { ...chartImage, url: imageUrl } };
+  }));
+  // Refresh the image in CDN caches without changing the shared drawing URL.
+  imageUrl.searchParams.set('v', '2');
+  return { url, image: { ...chartImage, url: imageUrl.href } };
 }

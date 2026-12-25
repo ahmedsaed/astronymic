@@ -59,3 +59,10 @@ test('preview handles a maximum-size chart deterministically', async () => {
   assert.equal(image.searchParams.get('text'), text.slice(0, 32));
   assert.deepEqual(await png(image), await png(image));
 });
+
+test('share metadata points at the new card artwork without changing the share URL', async () => {
+  const { head, image } = await tags('/share?text=STAR');
+  assert.equal(image.searchParams.get('v'), '2', 'Use a new image URL so caches can fetch the updated sky');
+  assert.match(head, /<meta property="og:url" content="https:\/\/[^"/]+\/share\?text=STAR"/);
+  await png(image);
+});
