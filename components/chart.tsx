@@ -1,15 +1,15 @@
-import type { CSSProperties, Ref } from 'react';
+import type { CSSProperties, Key, Ref } from 'react';
 import { GLYPHS, type Letter, type Point } from '../lib/astronymic';
 import { distanceToStroke, type Plot, type Span } from '../lib/plot';
 
-type GlyphProps = { letter: Letter; from: Point; to: Point; endpoints?: boolean };
+type GlyphProps = { letter: Letter; from: Point; to: Point; endpoints?: boolean; key?: Key };
 
-function Star({ x, y, radius, fill }: { x: number; y: number; radius: number; fill: string }) {
+function star({ x, y, radius, fill, key }: { x: number; y: number; radius: number; fill: string; key?: Key }) {
   const inset = radius * .24;
-  return <path fill={fill} d={`M ${x} ${y - radius} l ${inset} ${radius - inset} ${radius - inset} ${inset} ${inset - radius} ${inset} ${-inset} ${radius - inset} ${-inset} ${inset - radius} ${inset - radius} ${-inset} ${radius - inset} ${-inset} Z`} />;
+  return <path key={key} fill={fill} d={`M ${x} ${y - radius} l ${inset} ${radius - inset} ${radius - inset} ${inset} ${inset - radius} ${inset} ${-inset} ${radius - inset} ${-inset} ${inset - radius} ${inset - radius} ${-inset} ${radius - inset} ${-inset} Z`} />;
 }
 
-function Glyph({ letter, from, to, endpoints }: GlyphProps) {
+function glyph({ letter, from, to, endpoints, key }: GlyphProps) {
   const { shape, marks } = GLYPHS[letter];
   // Glyph positions are defined relative to page-left, independently of reading direction.
   const [left, right] = from[0] <= to[0] ? [from, to] : [to, from];
@@ -35,16 +35,16 @@ function Glyph({ letter, from, to, endpoints }: GlyphProps) {
   } else if (shape === 'slashes') {
     paths.push(`M ${length * .43} 5 l 7 -10 M ${length * .53} 5 l 7 -10`);
   }
-  return <g data-glyph={letter} transform={`translate(${left.join(' ')}) rotate(${angle})`}>
+  return <g key={key} data-glyph={letter} transform={`translate(${left.join(' ')}) rotate(${angle})`}>
     {paths.map(path => <path key={path} d={path} fill="none" stroke="#c4d4cf" strokeWidth="1.15" strokeLinecap="round" />)}
-    {corners.map(([x, y]) => <Star key={x} x={x} y={y} radius={4.1} fill="#fff3ca" />)}
-    {marks.map(([x, y]) => <Star key={`${x}/${y}`} x={x * length} y={y * length} radius={2.85} fill="#eecb8b" />)}
-    {endpoints && <><Star x={0} y={0} radius={5} fill="#fff3ca" /><Star x={length} y={0} radius={5} fill="#fff3ca" /></>}
+    {corners.map(([x, y]) => star({ key: x, x, y, radius: 4.1, fill: '#fff3ca' }))}
+    {marks.map(([x, y]) => star({ key: `${x}/${y}`, x: x * length, y: y * length, radius: 2.85, fill: '#eecb8b' }))}
+    {endpoints && <>{star({ x: 0, y: 0, radius: 5, fill: '#fff3ca' })}{star({ x: length, y: 0, radius: 5, fill: '#fff3ca' })}</>}
   </g>;
 }
 
 export function GlyphTile({ letter }: { letter: Letter }) {
-  return <svg aria-hidden="true" viewBox="0 0 92 54" focusable="false"><Glyph letter={letter} from={[9, 28]} to={[83, 28]} endpoints /></svg>;
+  return <svg aria-hidden="true" viewBox="0 0 92 54" focusable="false">{glyph({ letter, from: [9, 28], to: [83, 28], endpoints: true })}</svg>;
 }
 
 function tracePositions(spans: readonly Span[]): Point[] {
@@ -74,20 +74,27 @@ function tracePositions(spans: readonly Span[]): Point[] {
   return placed;
 }
 
-export function Chart({ chart, trace, name, svgRef }: { chart: Plot; trace: boolean; name: string; svgRef: Ref<SVGSVGElement> }) {
+// ImageResponse only accepts intrinsic elements inside SVG, not components.
+export function chartArtwork(chart: Plot, trace = false) {
   const stars = new Map<string, { at: Point; start: boolean }>();
   const labels = trace ? tracePositions(chart.spans) : [];
   for (const { from, to, start } of chart.spans) {
     stars.set(from.join('/'), { at: from, start });
     stars.set(to.join('/'), { at: to, start: false });
   }
-  return <svg ref={svgRef} className="drawing" xmlns="http://www.w3.org/2000/svg" role="img" aria-label={name} viewBox={`0 0 ${chart.width} ${chart.height}`} style={{ '--drawing-width': `${chart.width}px`, '--drawing-min': `${Math.ceil(chart.width * .58)}px` } as CSSProperties}>
-    {chart.spans.map(({ letter, from, to }, i) => <Glyph key={i} letter={letter} from={from} to={to} />)}
+  return <>
+    {chart.spans.map(({ letter, from, to }, i) => glyph({ key: i, letter, from, to }))}
     {Array.from(stars.values(), ({ at: [x, y], start }) => <g key={`${x}/${y}`}>
       {start && <circle cx={x} cy={y} r="12" fill="none" stroke="#dcb475" strokeWidth="1.05" />}
-      <Star x={x} y={y} radius={6.1} fill="#fff3ca" />
+      {star({ x, y, radius: 6.1, fill: '#fff3ca' })}
     </g>)}
     {labels.map(([x, y], i) => <text key={i} data-trace-label="true" x={x} y={y} textAnchor="middle" dominantBaseline="middle" fill="#f4ce91" stroke="#17242e" strokeWidth="3" paintOrder="stroke" fontFamily="monospace" fontSize="14">{chart.spans[i].letter}</text>)}
+  </>;
+}
+
+export function Chart({ chart, trace, name, svgRef }: { chart: Plot; trace: boolean; name: string; svgRef: Ref<SVGSVGElement> }) {
+  return <svg ref={svgRef} className="drawing" xmlns="http://www.w3.org/2000/svg" role="img" aria-label={name} viewBox={`0 0 ${chart.width} ${chart.height}`} style={{ '--drawing-width': `${chart.width}px`, '--drawing-min': `${Math.ceil(chart.width * .58)}px` } as CSSProperties}>
+    {chartArtwork(chart, trace)}
   </svg>;
 }
 
@@ -108,7 +115,7 @@ export function Sky() {
     </g>
     {dust.map(({ x, y, r, opacity }, i) => <circle key={i} cx={x} cy={y} r={r} opacity={opacity} fill={i % 5 === 0 ? '#f7d6a1' : '#b5cbd6'} />)}
     <g fill="#d9b780" opacity=".65">
-      <Star x={179} y={112} radius={4} fill="#d6bc93" /><Star x={820} y={337} radius={4.5} fill="#d6bc93" /><Star x={770} y={100} radius={3} fill="#d6bc93" />
+      {star({ x: 179, y: 112, radius: 4, fill: '#d6bc93' })}{star({ x: 820, y: 337, radius: 4.5, fill: '#d6bc93' })}{star({ x: 770, y: 100, radius: 3, fill: '#d6bc93' })}
     </g>
   </svg>;
 }

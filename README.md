@@ -1,6 +1,6 @@
 # Astronymic
 
-An unofficial constellation-writing studio inspired by [The Alchemy Book](https://www.instagram.com/the_alchemy_book/). Phase 1 is a frontend-only Next.js application. No accounts, database, runtime server, or uploads. Fonts are bundled; text and glyph selections stay in the browser.
+An unofficial constellation-writing studio inspired by [The Alchemy Book](https://www.instagram.com/the_alchemy_book/). The studio is prerendered and editing happens in the browser. Next.js renders shared charts and social previews on demand. There are no accounts, database, or uploads.
 
 ## Run locally
 
@@ -11,9 +11,9 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. `npm run build` exports static assets to `out/`; serve that directory from any static host. For a local check of the actual export, run `python3 -m http.server 4816 --bind 127.0.0.1 --directory out` and open http://127.0.0.1:4816.
+Open http://localhost:3000. This project needs a Next.js runtime (such as Vercel), not a static `out/` host. To check a production build locally, run `npm run build`, then `npm run start -- --port 4816`. In another terminal, run `npm run test:preview` against that server.
 
-**Share** saves the active text or glyph sequence and the chart settings in the URL. No account is needed; the content is readable from the URL, so do not share private text this way. Social apps show the site's static card, not the contents of your drawing. Opening a shared link sends its query to the hosting provider, which may log it.
+**Share** saves the active text or glyph sequence and the chart settings in the URL. New `/share` links advertise a PNG of the actual chart with no Trace labels; opening the link still restores Trace if selected. Older links to `/?text=…` still open the right drawing and retain the generic site card. Chat apps may cache previews or suppress them. Only share text you want others to see: the link contains the text or glyphs, hosting providers may log the query, and chat apps may cache the image.
 
 The build uses `https://astronymic-kappa.vercel.app` for the canonical URL, social cards, and sitemap. If you move to a custom domain, set `SITE_URL` to its HTTPS origin in the build environment and rebuild. Share links use the origin from which the studio was opened.
 

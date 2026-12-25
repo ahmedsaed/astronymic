@@ -4,6 +4,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { ALPHABET, decode, encode, LIMIT, type Symbol } from '../lib/astronymic';
 import { plot } from '../lib/plot';
 import { makeShareUrl, readShareQuery, SHARE_TEXT_LIMIT, type ShareState } from '../lib/share';
+import { SHARE_PATH } from '../lib/share-paths';
 import { Chart, GlyphTile, Sky } from './chart';
 import { ShareLink } from './share-link';
 
@@ -26,14 +27,13 @@ function LinkIcon() {
 }
 
 const currentSearch = () => window.location.search;
-const staticSearch = () => '';
 function subscribeToHistory(callback: () => void) {
   window.addEventListener('popstate', callback);
   return () => window.removeEventListener('popstate', callback);
 }
 
-export function Workbench() {
-  const search = useSyncExternalStore(subscribeToHistory, currentSearch, staticSearch);
+export function Workbench({ initialSearch = '' }: { initialSearch?: string }) {
+  const search = useSyncExternalStore(subscribeToHistory, currentSearch, () => initialSearch);
   return <Studio key={search} initial={readShareQuery(search)} />;
 }
 
@@ -166,7 +166,7 @@ function Studio({ initial }: { initial: ShareState }) {
           <div className="plate-bottom">
             <label className="trace"><input type="checkbox" checked={trace} onChange={event => setTrace(event.target.checked)} /> Trace letters</label>
             <div className="chart-actions">
-              <button className="export" onClick={() => setShareBase(window.location.href)} aria-haspopup="dialog" aria-controls={shareUrl ? 'share-dialog' : undefined} disabled={!ready}><LinkIcon /> Share</button>
+              <button className="export" onClick={() => setShareBase(new URL(SHARE_PATH, window.location.origin).href)} aria-haspopup="dialog" aria-controls={shareUrl ? 'share-dialog' : undefined} disabled={!ready}><LinkIcon /> Share</button>
               <button className="export" onClick={downloadSvg} disabled={!ready}><DownloadIcon /> Download SVG</button>
             </div>
           </div>
