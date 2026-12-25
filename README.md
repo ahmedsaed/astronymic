@@ -13,6 +13,10 @@ npm run dev
 
 Open http://localhost:3000. `npm run build` exports static assets to `out/`; serve that directory from any static host. For a local check of the actual export, run `python3 -m http.server 4816 --bind 127.0.0.1 --directory out` and open http://127.0.0.1:4816.
 
+**Share** saves the active text or glyph sequence and the chart settings in the URL. No account is needed; the content is readable from the URL, so do not share private text this way. Social apps show the site's static card, not the contents of your drawing. Opening a shared link sends its query to the hosting provider, which may log it.
+
+The build uses `https://astronymic-kappa.vercel.app` for the canonical URL, social cards, and sitemap. If you move to a custom domain, set `SITE_URL` to its HTTPS origin in the build environment and rebuild. Share links use the origin from which the studio was opened.
+
 ```sh
 npm test
 npm run lint
