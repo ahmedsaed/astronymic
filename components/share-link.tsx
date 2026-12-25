@@ -1,10 +1,16 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-export function ShareLink({ url }: { url: string }) {
+export function ShareLink({ url, onClose }: { url: string; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [result, setResult] = useState<{ url: string; message: string }>();
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (element && !element.open) element.showModal();
+  }, []);
 
   async function copyLink() {
     try {
@@ -17,7 +23,11 @@ export function ShareLink({ url }: { url: string }) {
     }
   }
 
-  return <div className="share-panel" id="share-panel">
+  return <dialog ref={dialog} className="share-dialog" id="share-dialog" aria-labelledby="share-title" onClose={onClose}>
+    <div className="share-heading">
+      <h2 id="share-title">Share this drawing</h2>
+      <form method="dialog"><button className="quiet">Close</button></form>
+    </div>
     <label htmlFor="share-link">Link to this drawing</label>
     <div className="share-row">
       <input id="share-link" ref={input} value={url} readOnly spellCheck={false} aria-describedby="share-help" onFocus={event => event.currentTarget.select()} />
@@ -25,5 +35,5 @@ export function ShareLink({ url }: { url: string }) {
     </div>
     <p id="share-help">The link contains your text or glyphs. Only share what you want others to see.</p>
     <p role="status" className="notice">{result?.url === url ? result.message : ''}</p>
-  </div>;
+  </dialog>;
 }

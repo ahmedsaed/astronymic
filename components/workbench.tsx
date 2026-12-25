@@ -166,11 +166,11 @@ function Studio({ initial }: { initial: ShareState }) {
           <div className="plate-bottom">
             <label className="trace"><input type="checkbox" checked={trace} onChange={event => setTrace(event.target.checked)} /> Trace letters</label>
             <div className="chart-actions">
-              <button className="export" onClick={() => setShareBase(shareBase ? '' : window.location.href)} aria-expanded={Boolean(shareUrl)} aria-controls={shareUrl ? 'share-panel' : undefined} disabled={!ready}><LinkIcon /> Share</button>
+              <button className="export" onClick={() => setShareBase(window.location.href)} aria-haspopup="dialog" aria-controls={shareUrl ? 'share-dialog' : undefined} disabled={!ready}><LinkIcon /> Share</button>
               <button className="export" onClick={downloadSvg} disabled={!ready}><DownloadIcon /> Download SVG</button>
             </div>
           </div>
-          {shareUrl && <ShareLink url={shareUrl} />}
+          {shareUrl && <ShareLink url={shareUrl} onClose={() => setShareBase('')} />}
         </section>
       </div>
 
